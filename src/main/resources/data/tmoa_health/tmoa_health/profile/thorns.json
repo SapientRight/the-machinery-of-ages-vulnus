@@ -1,0 +1,13 @@
+{
+  "priority": 12,
+  "damage_types": [
+    "minecraft:cactus",
+    "minecraft:sweet_berry_bush",
+    "minecraft:thorns"
+  ],
+  "aim": "body",
+  "chance": 0.4,
+  "wounds": {
+    "scratch": 1
+  }
+}

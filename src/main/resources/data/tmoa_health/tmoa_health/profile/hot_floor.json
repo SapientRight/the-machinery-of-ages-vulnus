@@ -1,0 +1,12 @@
+{
+  "priority": 16,
+  "damage_types": [
+    "minecraft:hot_floor",
+    "minecraft:campfire"
+  ],
+  "aim": "feet",
+  "dose": "burn",
+  "wounds": {
+    "burn": 1
+  }
+}

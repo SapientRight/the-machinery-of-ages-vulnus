@@ -1,0 +1,11 @@
+{
+  "priority": -100,
+  "aim": "attack",
+  "wounds": {
+    "scratch": 25,
+    "bruise": 45,
+    "laceration": 20,
+    "deep_wound": 5,
+    "fracture": 5
+  }
+}

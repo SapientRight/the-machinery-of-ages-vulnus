@@ -1,0 +1,14 @@
+{
+  "priority": 10,
+  "damage_types": [
+    "#minecraft:is_fall",
+    "minecraft:fly_into_wall",
+    "enhancedai:shockwave"
+  ],
+  "aim": "fall",
+  "wounds": {
+    "bruise": 35,
+    "sprain": 35,
+    "fracture": 30
+  }
+}

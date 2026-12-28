@@ -1,0 +1,30 @@
+{
+  "cough": {
+    "subtitle": "subtitles.tmoa_health.cough",
+    "sounds": [
+      {
+        "name": "tmoa_health:cough1",
+        "volume": 0.4
+      },
+      {
+        "name": "tmoa_health:cough2",
+        "volume": 0.4
+      },
+      {
+        "name": "tmoa_health:cough3",
+        "volume": 0.4
+      }
+    ]
+  },
+  "sneeze": {
+    "subtitle": "subtitles.tmoa_health.sneeze",
+    "sounds": [
+      {
+        "name": "minecraft:entity.panda.sneeze",
+        "type": "event",
+        "volume": 0.45,
+        "pitch": 1.25
+      }
+    ]
+  }
+}

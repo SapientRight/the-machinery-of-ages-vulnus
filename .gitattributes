@@ -1,0 +1,5 @@
+* text=auto
+*.nbt binary
+*.png binary
+*.jpg binary
+*.ogg binary

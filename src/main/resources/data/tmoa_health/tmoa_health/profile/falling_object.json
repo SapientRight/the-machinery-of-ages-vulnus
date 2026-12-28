@@ -1,0 +1,15 @@
+{
+  "priority": 16,
+  "damage_types": [
+    "minecraft:falling_block",
+    "minecraft:falling_anvil",
+    "minecraft:falling_stalactite",
+    "refurbished_furniture:ceiling_fan"
+  ],
+  "aim": "above",
+  "wounds": {
+    "bruise": 60,
+    "laceration": 20,
+    "fracture": 20
+  }
+}

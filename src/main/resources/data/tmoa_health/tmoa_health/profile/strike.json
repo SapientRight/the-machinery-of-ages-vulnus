@@ -1,0 +1,16 @@
+{
+  "priority": 0,
+  "damage_types": [
+    "minecraft:mob_attack",
+    "minecraft:mob_attack_no_aggro",
+    "minecraft:player_attack"
+  ],
+  "aim": "attack",
+  "wounds": {
+    "scratch": 30,
+    "bruise": 55,
+    "laceration": 8,
+    "sprain": 5,
+    "fracture": 2
+  }
+}

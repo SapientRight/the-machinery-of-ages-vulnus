@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BAB",
+    "BLB"
+  ],
+  "key": {
+    "B": {
+      "item": "tmoa_health:sterile_bandage"
+    },
+    "A": {
+      "item": "tmoa_health:antiseptic"
+    },
+    "L": {
+      "item": "minecraft:leather"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "tmoa_health:first_aid_kit"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "values": [
+    "minecraft:rotten_flesh",
+    "minecraft:spider_eye",
+    "minecraft:chicken",
+    "minecraft:poisonous_potato",
+    "minecraft:pufferfish",
+    {
+      "id": "farmersdelight:chicken_cuts",
+      "required": false
+    }
+  ]
+}

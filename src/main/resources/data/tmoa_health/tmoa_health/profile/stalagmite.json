@@ -1,0 +1,11 @@
+{
+  "priority": 15,
+  "damage_types": [
+    "minecraft:stalagmite"
+  ],
+  "aim": "feet",
+  "wounds": {
+    "laceration": 60,
+    "deep_wound": 40
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smoking",
+  "category": "food",
+  "cookingtime": 200,
+  "experience": 0.0,
+  "ingredient": {
+    "item": "tmoa_health:fermented_mash"
+  },
+  "result": {
+    "id": "tmoa_health:medical_alcohol"
+  }
+}

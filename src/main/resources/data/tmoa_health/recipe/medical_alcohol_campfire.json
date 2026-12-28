@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "cookingtime": 1200,
+  "experience": 0.0,
+  "ingredient": {
+    "item": "tmoa_health:fermented_mash"
+  },
+  "result": {
+    "id": "tmoa_health:medical_alcohol"
+  }
+}

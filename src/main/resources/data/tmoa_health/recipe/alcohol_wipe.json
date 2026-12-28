@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "tmoa_health:medical_alcohol"
+    },
+    [
+      {
+        "item": "minecraft:paper"
+      },
+      {
+        "item": "tmoa_health:rag"
+      }
+    ],
+    [
+      {
+        "item": "minecraft:paper"
+      },
+      {
+        "item": "tmoa_health:rag"
+      }
+    ],
+    [
+      {
+        "item": "minecraft:paper"
+      },
+      {
+        "item": "tmoa_health:rag"
+      }
+    ]
+  ],
+  "result": {
+    "count": 6,
+    "id": "tmoa_health:alcohol_wipe"
+  }
+}

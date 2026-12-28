@@ -1,0 +1,12 @@
+{
+  "priority": 11,
+  "damage_types": [
+    "#minecraft:is_freezing",
+    "ad_astra:cryo_fuel"
+  ],
+  "aim": "feet",
+  "dose": "frostbite",
+  "wounds": {
+    "frostbite": 1
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "priority": 20,
+  "damage_types": [
+    "minecraft:mob_attack",
+    "minecraft:mob_attack_no_aggro",
+    "enhancedai:bite"
+  ],
+  "attackers": [
+    "#minecraft:zombies"
+  ],
+  "aim": "attack",
+  "wounds": {
+    "scratch": 60,
+    "bruise": 14,
+    "laceration": 20,
+    "bite": 4,
+    "deep_wound": 2
+  }
+}

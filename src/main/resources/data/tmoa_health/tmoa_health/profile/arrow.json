@@ -1,0 +1,15 @@
+{
+  "priority": 10,
+  "damage_types": [
+    "#minecraft:is_projectile",
+    "minecraft:sting"
+  ],
+  "aim": "projectile",
+  "wounds": {
+    "scratch": 30,
+    "bruise": 5,
+    "laceration": 40,
+    "deep_wound": 20,
+    "embedded_object": 5
+  }
+}

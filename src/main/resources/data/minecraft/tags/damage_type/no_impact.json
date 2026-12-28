@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "tmoa_health:blood_loss",
+    "tmoa_health:blood_poisoning",
+    "tmoa_health:hypothermia",
+    "tmoa_health:heat_stroke",
+    "tmoa_health:pneumonia"
+  ]
+}

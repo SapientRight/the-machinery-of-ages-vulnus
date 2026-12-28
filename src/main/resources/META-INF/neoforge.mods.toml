@@ -1,0 +1,28 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="tmoa_health"
+version="0.4.1"
+displayName="The Machinery of Ages: Vulnus"
+description='''
+Thirteen body parts, wounds that bleed and heal, and simple treatment without minigames. Press H to see how you are.
+'''
+
+[[mixins]]
+config="tmoa_health.mixins.json"
+
+[[dependencies.tmoa_health]]
+    modId="neoforge"
+    type="required"
+    versionRange="[21.1.268,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.tmoa_health]]
+    modId="minecraft"
+    type="required"
+    versionRange="[1.21.1]"
+    ordering="NONE"
+    side="BOTH"

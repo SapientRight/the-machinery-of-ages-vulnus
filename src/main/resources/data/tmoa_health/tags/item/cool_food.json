@@ -1,0 +1,14 @@
+{
+  "values": [
+    "minecraft:potion",
+    "minecraft:melon_slice",
+    {
+      "id": "farmersdelight:melon_juice",
+      "required": false
+    },
+    {
+      "id": "#tmoa_outbreak:cooling_food",
+      "required": false
+    }
+  ]
+}

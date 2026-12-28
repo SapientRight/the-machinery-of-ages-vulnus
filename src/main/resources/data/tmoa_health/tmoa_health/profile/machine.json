@@ -1,0 +1,19 @@
+{
+  "priority": 10,
+  "damage_types": [
+    "create:crush",
+    "create:mechanical_drill",
+    "create:mechanical_roller",
+    "create:mechanical_saw",
+    "create:run_over",
+    "ad_astra:ran_over",
+    "gtceu:turbine"
+  ],
+  "aim": "body",
+  "wounds": {
+    "bruise": 25,
+    "laceration": 40,
+    "deep_wound": 15,
+    "fracture": 20
+  }
+}

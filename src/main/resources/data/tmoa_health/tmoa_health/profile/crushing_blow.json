@@ -1,0 +1,28 @@
+{
+  "priority": 30,
+  "damage_types": [
+    "minecraft:mob_attack",
+    "minecraft:mob_attack_no_aggro"
+  ],
+  "attackers": [
+    "tmoa_outbreak:brute",
+    "minecraft:iron_golem",
+    "minecraft:ravager",
+    "minecraft:warden",
+    "minecraft:hoglin",
+    "minecraft:zoglin",
+    "minecraft:goat",
+    "minecraft:polar_bear",
+    "ad_astra:star_crawler",
+    "ad_astra:glacian_ram",
+    "ad_astra:mogler",
+    "ad_astra:pygro_brute"
+  ],
+  "aim": "attack",
+  "wounds": {
+    "bruise": 55,
+    "sprain": 15,
+    "laceration": 12,
+    "fracture": 18
+  }
+}

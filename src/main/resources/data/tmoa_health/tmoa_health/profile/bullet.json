@@ -1,0 +1,19 @@
+{
+  "priority": 20,
+  "damage_types": [
+    "tacz:bullet",
+    "tacz:bullet_ignore_armor",
+    "tacz:bullet_void",
+    "tacz:bullet_void_ignore_armor",
+    "createbigcannons:machine_gun_fire",
+    "createbigcannons:machine_gun_fire_in_water",
+    "createbigcannons:grapeshot"
+  ],
+  "aim": "projectile",
+  "chance": 1.3,
+  "lodged": 0.45,
+  "wounds": {
+    "gunshot": 85,
+    "laceration": 15
+  }
+}

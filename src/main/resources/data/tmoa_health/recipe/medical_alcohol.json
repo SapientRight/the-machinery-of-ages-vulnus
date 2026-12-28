@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "cookingtime": 400,
+  "experience": 0.0,
+  "ingredient": {
+    "item": "tmoa_health:fermented_mash"
+  },
+  "result": {
+    "id": "tmoa_health:medical_alcohol"
+  }
+}

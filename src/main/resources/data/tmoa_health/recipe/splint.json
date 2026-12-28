@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SRS",
+    "SRS"
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:stick"
+    },
+    "R": {
+      "item": "tmoa_health:rag"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "tmoa_health:splint"
+  }
+}

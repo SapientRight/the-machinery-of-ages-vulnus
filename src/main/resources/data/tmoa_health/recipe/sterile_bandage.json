@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "tmoa_health:medical_alcohol"
+    },
+    {
+      "item": "tmoa_health:bandage"
+    },
+    {
+      "item": "tmoa_health:bandage"
+    },
+    {
+      "item": "tmoa_health:bandage"
+    }
+  ],
+  "result": {
+    "count": 3,
+    "id": "tmoa_health:sterile_bandage"
+  }
+}

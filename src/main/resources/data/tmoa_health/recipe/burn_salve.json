@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:glass_bottle"
+    },
+    [
+      {
+        "item": "minecraft:honeycomb"
+      },
+      {
+        "item": "minecraft:slime_ball"
+      }
+    ],
+    [
+      {
+        "item": "minecraft:kelp"
+      },
+      {
+        "item": "minecraft:cactus"
+      }
+    ]
+  ],
+  "result": {
+    "count": 1,
+    "id": "tmoa_health:burn_salve"
+  }
+}

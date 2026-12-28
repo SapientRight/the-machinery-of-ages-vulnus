@@ -1,0 +1,20 @@
+{
+  "priority": 40,
+  "damage_types": [
+    "minecraft:mob_attack",
+    "minecraft:mob_attack_no_aggro",
+    "minecraft:player_attack"
+  ],
+  "weapons": [
+    "#minecraft:swords",
+    "#minecraft:axes",
+    "#c:tools/knife",
+    "minecraft:trident"
+  ],
+  "aim": "attack",
+  "wounds": {
+    "scratch": 25,
+    "laceration": 50,
+    "deep_wound": 25
+  }
+}

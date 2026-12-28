@@ -1,0 +1,10 @@
+{
+  "priority": 100,
+  "ignore": true,
+  "interrupts": true,
+  "damage_types": [
+    "minecraft:sonic_boom",
+    "minecraft:wither_skull",
+    "gtceu:electric"
+  ]
+}

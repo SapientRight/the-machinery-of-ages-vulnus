@@ -1,0 +1,15 @@
+{
+  "priority": 12,
+  "damage_types": [
+    "minecraft:thrown",
+    "minecraft:spit",
+    "minecraft:wind_charge",
+    "create:potato_cannon",
+    "createbigcannons:traffic_cone"
+  ],
+  "aim": "projectile",
+  "wounds": {
+    "bruise": 90,
+    "scratch": 10
+  }
+}

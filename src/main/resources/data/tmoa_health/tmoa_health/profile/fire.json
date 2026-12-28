@@ -1,0 +1,24 @@
+{
+  "priority": 15,
+  "damage_types": [
+    "#minecraft:is_fire",
+    "minecraft:lightning_bolt",
+    "minecraft:dragon_breath",
+    "create:fan_fire",
+    "create:fan_lava",
+    "ad_astra:rocket_flames",
+    "ad_astra:acid_rain",
+    "farmersdelight:stove_burn",
+    "gtceu:heat",
+    "gtceu:chemical",
+    "gtceu:medical_condition/chemical_burns",
+    "tfmg:acid",
+    "tfmg:blast_furnace",
+    "createbigcannons:molten_metal"
+  ],
+  "aim": "body",
+  "dose": "burn",
+  "wounds": {
+    "burn": 1
+  }
+}

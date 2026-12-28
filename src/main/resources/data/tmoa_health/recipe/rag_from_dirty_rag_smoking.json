@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smoking",
+  "category": "food",
+  "cookingtime": 100,
+  "experience": 0.0,
+  "ingredient": {
+    "item": "tmoa_health:dirty_rag"
+  },
+  "result": {
+    "id": "tmoa_health:rag"
+  }
+}

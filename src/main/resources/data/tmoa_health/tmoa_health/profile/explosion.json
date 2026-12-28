@@ -1,0 +1,19 @@
+{
+  "priority": 14,
+  "damage_types": [
+    "#minecraft:is_explosion",
+    "createbigcannons:shrapnel",
+    "createbigcannons:flak",
+    "createbigcannons:big_cannon_projectile",
+    "createbigcannons:cannon_projectile"
+  ],
+  "aim": "body",
+  "chance": 1.3,
+  "wounds": {
+    "bruise": 25,
+    "laceration": 25,
+    "embedded_object": 25,
+    "deep_wound": 8,
+    "fracture": 17
+  }
+}

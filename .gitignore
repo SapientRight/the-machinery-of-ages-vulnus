@@ -1,0 +1,7 @@
+build/
+preview/
+extra-mods/
+__pycache__/
+*.pyc
+*.jar
+*.log
