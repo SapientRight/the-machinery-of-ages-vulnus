@@ -4,7 +4,7 @@
 
 **Know where it hurts.**
 
-Vulnus replaces the row of hearts with a body. A hit lands on one of thirteen body parts and leaves a wound that bleeds, gets dirty, becomes infected or heals. You treat it with the right item and a moment of peace. There are no minigames.
+Vulnus replaces the row of hearts with a body. A hit lands on one of thirteen body parts and leaves a wound that bleeds, gets dirty, becomes infected or heals. You treat it with the right item and a moment of peace.
 
 It is inspired by **Project Zomboid** and was made for the modpack The Machinery of Ages. It needs no other mods.
 
