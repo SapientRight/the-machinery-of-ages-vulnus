@@ -21,7 +21,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * All items and the creative tab. Every {@link Treatment} that needs an item has one of the same name, and every
+ * All items and the creative tab. Treatments can share the same registered tool. Each
  * {@link Outfit} is one, so neither has to be listed here.
  */
 public final class HealthItems {
@@ -32,19 +32,22 @@ public final class HealthItems {
     /** Dressings, cleaning, tools, medicine, blood, clothing. */
     private static final String[] ORDER = {
             "first_aid_kit", "rag", "bandage", "sterile_bandage", "dirty_rag", "dirty_bandage", "tourniquet", "splint",
-            "fermented_mash", "medical_alcohol", "alcohol_wipe", "antiseptic", "tweezers", "suture_kit", "burn_salve",
+            "fermented_mash", "medical_alcohol", "alcohol_wipe", "antiseptic", "tweezers", "suture_kit",
+            "suture_thread", "surgical_thread", "burn_salve",
             "cooling_cloth", "heat_pack", "painkillers", "antibiotics", "saline", "empty_blood_bag", "blood_bag"};
 
-    public static final DeferredItem<Item> DIRTY_RAG, DIRTY_BANDAGE, FERMENTED_MASH, MEDICAL_ALCOHOL;
+    public static final DeferredItem<Item> DIRTY_RAG, DIRTY_BANDAGE, FERMENTED_MASH, MEDICAL_ALCOHOL, SUTURE_THREAD, SURGICAL_THREAD;
 
     static {
         for (Treatment treatment : Treatment.ALL) {
-            if (treatment.needsItem()) {
+            if (treatment.needsItem() && treatment.tool() == treatment) {
                 int uses = uses(treatment);
                 MEDICAL.put(treatment, ITEMS.register(treatment.id, () -> new MedicalItem(treatment,
                         uses > 1 ? new Item.Properties().durability(uses).setNoRepair() : stack())));
             }
         }
+        SUTURE_THREAD = ITEMS.register("suture_thread", () -> new SupplyItem("suture_thread", stack()));
+        SURGICAL_THREAD = ITEMS.register("surgical_thread", () -> new SupplyItem("surgical_thread", stack()));
         DIRTY_RAG = ITEMS.register("dirty_rag", () -> new DirtyClothItem(Treatment.RAG, stack()));
         DIRTY_BANDAGE = ITEMS.register("dirty_bandage", () -> new DirtyClothItem(Treatment.BANDAGE, stack()));
         // The mash has the bottle of its water in it. Whoever uses up the alcohol gets the bottle back.
@@ -96,7 +99,7 @@ public final class HealthItems {
     }
 
     public static DeferredItem<Item> of(Treatment treatment) {
-        return MEDICAL.get(treatment);
+        return MEDICAL.get(treatment.tool());
     }
 
     public static DeferredItem<Item> of(Outfit outfit) {
@@ -109,6 +112,6 @@ public final class HealthItems {
     }
 
     public static boolean is(ItemStack stack, Treatment treatment) {
-        return stack.getItem() instanceof MedicalItem item && item.treatment == treatment;
+        return stack.getItem() instanceof MedicalItem item && item.treatment == treatment.tool();
     }
 }

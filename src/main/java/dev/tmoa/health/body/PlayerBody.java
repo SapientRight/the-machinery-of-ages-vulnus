@@ -41,6 +41,8 @@ public final class PlayerBody {
 
     // The hit of this tick
     public Aimed aimed;
+    /** Final downward movement, valid only while the server checks a landing. */
+    public double landingStep;
     public Pending pending;
     public TraumaApi.Hit lastHit;
 
@@ -53,7 +55,7 @@ public final class PlayerBody {
     public final Cough cough = new Cough();
 
     /** What the incoming damage will hit. Set before the armour counts, used after the damage is settled. */
-    public record Aimed(DamageSource source, Profile profile, Part part, double armour) {
+    public record Aimed(DamageSource source, Profile profile, Part part, double armour, double fallBlocks) {
     }
 
     /** All damage of one tick. The two halves of a bullet and the pellets of a shotgun are one hit. */

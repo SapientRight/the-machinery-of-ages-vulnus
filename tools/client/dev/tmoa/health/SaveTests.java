@@ -50,7 +50,25 @@ public final class SaveTests {
         chilly.body.ill.feel(chilly.body, t);
         check(!chilly.body.healthy() && BodyStorage.INSTANCE.read(null, BodyStorage.INSTANCE.write(chilly, null), null)
                 .body.ill.chillStage == 1, "the first sign of cold is saved");
-        int passed = 8;
+        PlayerBody stitched = new PlayerBody();
+        Wound cut = stitched.body.add(new Wound(Part.CHEST, WoundType.DEEP));
+        cut.stitched = true;
+        cut.heal = 0.2;
+        CompoundTag woundData = BodyStorage.INSTANCE.write(stitched, null);
+        woundData.getList("wounds", 10).getCompound(0).remove("manual_stitches");
+        woundData.getList("wounds", 10).getCompound(0).putInt("exposedSeconds", 119);
+        Wound restored = BodyStorage.INSTANCE.read(null, woundData, null).body.wounds.getFirst();
+        check(restored.stitched && restored.heal == 0.2, "load a stitched wound from 0.5.0");
+        check(!restored.manualStitches, "legacy stitches dissolve");
+        cut.manualStitches = true;
+        CompoundTag current = BodyStorage.INSTANCE.write(stitched, null);
+        check(BodyStorage.INSTANCE.read(null, current, null).body.wounds.getFirst().manualStitches, "save standard thread");
+        cut.heal = 1;
+        stitched.body.sleep(20, t);
+        CompoundTag retained = BodyStorage.INSTANCE.write(stitched, null);
+        Wound pending = BodyStorage.INSTANCE.read(null, retained, null).body.healed.getFirst();
+        check(pending.manualStitches && pending.over && !pending.dressed(), "save uncovered pending stitches");
+        int passed = 12;
         for (Illnesses.Kind kind : Illnesses.Kind.ALL) {
             for (int stage = 1; stage <= kind.worst; stage++) {
                 PlayerBody ill = new PlayerBody();

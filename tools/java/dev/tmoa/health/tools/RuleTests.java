@@ -10,6 +10,8 @@ import dev.tmoa.health.rules.Illnesses;
 import dev.tmoa.health.rules.OwnHeat;
 import dev.tmoa.health.rules.Part;
 import dev.tmoa.health.rules.Profile;
+import dev.tmoa.health.rules.Stitches;
+import dev.tmoa.health.rules.Stitches.Impact;
 import dev.tmoa.health.rules.Surroundings;
 import dev.tmoa.health.rules.Treatment;
 import dev.tmoa.health.rules.Tuning;
@@ -250,9 +252,9 @@ public final class RuleTests {
         check(Advice.next(body, w, t) == Treatment.TWEEZERS && Treatment.SUTURE_KIT.fit(body, w.part, w, t) == 0,
                 "the bullet comes out before the stitches");
         Treatment.BANDAGE.apply(body, w.part, w, t);
-        check(body.bleeding(t) > 0 && body.bleeding(t) < open * 0.35, "a bandage only slows a heavy wound");
+        check(body.bleeding(t) > open * 0.8 && body.bleeding(t) < open * 0.85, "a bandage only slows a heavy wound");
         Treatment.TOURNIQUET.apply(body, Part.LEFT_ARM, null, t);
-        check(body.bleeding(t) < open * 0.03, "a tourniquet on the arm works for the hand");
+        check(body.bleeding(t) < open * 0.07, "a tourniquet on the arm works for the hand");
         check(Treatment.TOURNIQUET.fit(body, Part.NECK, null, t) == 0, "no tourniquet around the neck");
         Treatment.TWEEZERS.apply(body, w.part, w, t);
         check(Advice.next(body, w, t) == Treatment.ANTISEPTIC, "then it is cleaned");
@@ -384,7 +386,8 @@ public final class RuleTests {
         }
         check(body.healed(Part.HEAD).size() == Body.OLD_DRESSINGS && body.healed(Part.HEAD).get(0).id == 4
                 && body.healed(Part.CHEST).size() == 2, "the oldest of many falls off");
-        check(BodyWire.encode(new Body(), t).length + 9 * 13 * (10 + Body.OLD_DRESSINGS) <= 2048, "the largest body fits into one packet");
+        check(BodyWire.encode(new Body(), t).length + 9 * (13 * (10 + Body.OLD_DRESSINGS) + 40) <= 2048 ,
+                "the largest body fits into one packet");
         body.clear();
         check(body.healed.isEmpty(), "a new life has no dressings");
     }
@@ -624,7 +627,8 @@ public final class RuleTests {
         near(got.effects(t).slow(), ill.effects(t).slow(), 0.05, "the client knows of the long fever");
         check(Simulator.infection(t, WoundType.LACERATION, Treatment.BANDAGE, false, true).isEmpty(),
                 "a cleaned and dressed laceration heals");
-        var dirty = Simulator.infection(t, WoundType.DEEP, Treatment.RAG, true, false);
+        // A rag no longer secures stitches. Use a non-sterile bandage to isolate infection from rebleeding.
+        var dirty = Simulator.infection(t, WoundType.DEEP, Treatment.BANDAGE, true, false);
         check(dirty.size() == 5 && dirty.get(0) > 10 && dirty.get(3) > 50, "a neglected deep wound becomes infected slowly");
         Body body = new Body();
         Wound w = body.add(new Wound(Part.CHEST, WoundType.BITE));
@@ -835,8 +839,166 @@ public final class RuleTests {
         check(Sight.dark(1, 0) == 0 && Sight.dark(0.05, 0) == 0, "without a loss there is none");
     }
 
+    private static void sutures() {
+        Tuning t = new Tuning();
+        for (WoundType kind : new WoundType[]{WoundType.DEEP, WoundType.GUNSHOT}) {
+            for (Treatment thread : new Treatment[]{Treatment.SUTURE_KIT, Treatment.SURGICAL_STITCH}) {
+                for (double progress : new double[]{0.1, 0.4, 0.75, 0.9999}) {
+                    Body patient = new Body();
+                    Wound wound = patient.add(new Wound(Part.LEFT_LEG, kind));
+                    thread.apply(patient, wound.part, wound, t);
+                    wound.heal = progress;
+                    wound.infection = 0.13;
+                    wound.dressing = Dressing.BANDAGE;
+                    Treatment pull = Treatment.REMOVE_STITCHES;
+                    check(pull.fit(patient, wound.part, wound, t) > 0, "select either thread");
+                    check(pull.fit(patient, Part.CHEST, wound, t) == 0, "do not pull another part");
+                    check(pull.apply(patient, wound.part, wound, t) == Treatment.Leftover.DIRTY_BANDAGE, "return dirty wrap");
+                    check(wound.heal == 0 && !wound.stitched && !wound.manualStitches
+                            && patient.bleeding(t) > 0, "reopen even past impact threshold");
+                    check(wound.infection == 0.13 && patient.wounds.contains(wound), "preserve wound and infection");
+                    check(pull.fit(patient, wound.part, wound, t) == 0, "cannot remove twice");
+                    check(Treatment.SUTURE_KIT.fit(patient, wound.part, wound, t) > 0, "can restitch");
+                }
+            }
+        }
+        for (Treatment method : new Treatment[]{Treatment.SUTURE_KIT, Treatment.SURGICAL_STITCH}) {
+            for (boolean wrap : new boolean[]{true, false}) {
+                Body b = new Body();
+                Wound cut = b.add(new Wound(Part.CHEST, WoundType.DEEP));
+                method.apply(b, cut.part, cut, t);
+                boolean manual = method == Treatment.SUTURE_KIT;
+                check(BodyWire.decode(BodyWire.encode(b, t), t).byId(cut.id).manualStitches == manual, "thread selection");
+                if (wrap) {
+                    Treatment.BANDAGE.apply(b, cut.part, cut, t);
+                }
+                cut.heal = 0.99999;
+                Treatment remove = Treatment.REMOVE_STITCHES;
+                check(remove.fit(b, cut.part, cut, t) > 0, "both threads allow early removal");
+                check(remove.worst(b, t) == null, "no accidental removal via quick use");
+                b.sleep(20, t);
+                check(b.wounds.isEmpty() && cut.stitched == manual && b.bleeding(t) == 0, "healed stitches");
+                b = BodyWire.decode(BodyWire.encode(b, t), t);
+                check(b.healed.size() == (manual || wrap ? 1 : 0), "only retained supplies");
+                if (manual) {
+                    cut = b.byId(cut.id);
+                    if (wrap) {
+                        Treatment.REMOVE_DRESSING.apply(b, cut.part, cut, t);
+                    }
+                    check(remove.worst(b, t) == cut && Advice.next(b, cut, t) == remove, "tweezers after healing");
+                    remove.apply(b, cut.part, cut, t);
+                    check(b.healed.isEmpty() && b.bleeding(t) == 0, "clean removal");
+                }
+            }
+        }
+        for (WoundType type : new WoundType[]{WoundType.DEEP, WoundType.GUNSHOT}) {
+            Body b = new Body();
+            Wound w = b.add(new Wound(Part.LEFT_ARM, type));
+            double open = b.bleeding(t);
+            Treatment.BANDAGE.apply(b, w.part, w, t);
+            b.sleep(20, t);
+            check(w.heal == 0 && Math.abs(b.bleeding(t) / open - 0.825) < 1e-8, "a wrap alone cannot close it");
+            double pain = b.pain(t);
+            Treatment.SUTURE_KIT.apply(b, w.part, w, t);
+            check(w.exposed() && b.bleeding(t) == 0 && b.pain(t) > pain, "stitches hurt and stop bleeding");
+            check(Advice.next(b, w, t) == Treatment.BANDAGE, "cover even an unclean stitch");
+            check(Treatment.RAG.fit(b, w.part, w, t) == 0, "a rag will not secure stitches");
+            for (int i = 0; i < 300; i++) {
+                b.tick(Surroundings.CALM, t);
+            }
+            check(w.stitched && w.heal > 0 && b.bleeding(t) == 0, "no deadline, exposed stitches heal");
+            Body synced = BodyWire.decode(BodyWire.encode(b, t), t);
+            check(synced.wounds.getFirst().exposed(), "client sees exposed sutures");
+            check(Stitches.classify(true, false, true, 5.99, 10) == Impact.NONE, "short fall");
+            check(Stitches.classify(true, false, true, 6, 1) == Impact.FALL, "six blocks");
+            check(Stitches.classify(true, false, true, 7, 0) == Impact.NONE, "no health damage");
+            check(Stitches.classify(false, true, true, 0, 9) == Impact.BLAST, "blast gets one roll");
+            check(Stitches.classify(false, false, true, 0, 7.99) == Impact.NONE, "ordinary hit");
+            check(Stitches.classify(false, false, false, 0, 12) == Impact.NONE, "non-impact");
+            check(Stitches.classify(false, false, true, 0, 8) == Impact.HEAVY, "four hearts");
+            near(Stitches.distance(5.688389, 0.311611), 6, 0.0001, "six block landing step");
+            near(Stitches.distance(4.844478, 0.155522), 5, 0.0001, "five block landing step");
+            near(Stitches.distance(0, 70), 0, 0.0001, "no airborne distance");
+            near(Stitches.distance(6.1, 0), 6.1, 0.0001, "unknown landing step");
+            for (Part location : Part.ALL) {
+                for (Impact impact : Impact.values()) {
+                    for (Dressing dressing : Dressing.ALL) {
+                        Wound cut = new Wound(location, type);
+                        cut.dressing = dressing;
+                        cut.stitched = true;
+                        double expected = switch (impact) {
+                            case NONE -> 0;
+                            case FALL -> location.isLeg() ? 0.2 : 0;
+                            case BLAST -> location == Part.LEFT_ARM ? 0.4 : 0;
+                            case HEAVY -> location == Part.LEFT_ARM ? 0.5 : 0;
+                        };
+                        if (dressing == Dressing.NONE || dressing == Dressing.RAG) {
+                            expected *= 1.5;
+                        }
+                        for (double heal : new double[]{0, 0.1, 0.2, 0.39, 0.4, 0.8, 1}) {
+                            cut.heal = heal;
+                            near(Stitches.risk(cut, impact, Part.LEFT_ARM), expected * Math.max(0, 1 - 2.5 * heal), 1e-8, "risk");
+                        }
+                    }
+                }
+            }
+            check(!Stitches.apply(b, Impact.FALL, Part.LEFT_ARM, () -> 0), "landing spares arms");
+            check(!Stitches.apply(b, Impact.BLAST, Part.RIGHT_ARM, () -> 0), "blast respects side");
+            check(!Stitches.apply(b, Impact.HEAVY, w.part, () -> 0.99), "failed roll");
+            check(Stitches.apply(b, Impact.HEAVY, w.part, () -> 0), "direct heavy hit");
+            check(!w.stitched && b.bleeding(t) == open && b.ache > 0, "blood and pain resume");
+            check(Treatment.SUTURE_KIT.fit(b, w.part, w, t) > 0, "restitch after tear");
+            check(!Stitches.apply(b, Impact.HEAVY, w.part, () -> 0), "no second tear");
+            for (Treatment cover : new Treatment[]{Treatment.BANDAGE, Treatment.STERILE_BANDAGE, Treatment.FIRST_AID_KIT}) {
+                b = new Body();
+                w = b.add(new Wound(Part.CHEST, type));
+                Treatment.SUTURE_KIT.apply(b, w.part, w, t);
+                Treatment.PAINKILLERS.apply(b, w.part, w, t);
+                check(b.pain(t) < pain, "analgesia reduces post-stitch pain");
+                cover.apply(b, w.part, w, t);
+                for (int i = 0; i < 150; i++) {
+                    b.tick(Surroundings.CALM, t);
+                }
+                check(w.stitched && !w.exposed() && w.heal > 0 && b.bleeding(t) == 0, "secure with " + cover);
+                check((w.infection > 0) == (cover == Treatment.BANDAGE), "infection prevention " + cover);
+            }
+        }
+        HealthView screen = new HealthView();
+        screen.body = new Body();
+        Wound target = screen.body.add(new Wound(Part.LEFT_ARM, WoundType.DEEP));
+        screen.select(target.part);
+        screen.stock.put(Treatment.SUTURE_KIT, 5);
+        for (int count : new int[]{0, 1, 16}) {
+            screen.threadCount = count;
+            Page page = new Page();
+            screen.draw(page, 427, 240, 0, 0);
+            check(page.said.contains("tmoa_health.message.need_thread") == (count == 0), "thread warning");
+            boolean canStitch = false;
+            for (int y = 0; y < 240; y += 4) {
+                for (int x = 245; x < 360; x += 8) {
+                    HealthView.Request request = screen.click(x, y);
+                    canStitch |= request != null && request.treatment() == Treatment.SUTURE_KIT;
+                }
+            }
+            check(canStitch == (count > 0), "thread required on screen");
+            screen.surgicalCount = 16;
+            screen.draw(new Page(), 427, 240, 0, 0);
+            boolean standard = false, surgical = false;
+            for (int y = 0; y < 240; y += 4) {
+                for (int x = 245; x < 360; x += 8) {
+                    HealthView.Request request = screen.click(x, y);
+                    standard |= request != null && request.treatment() == Treatment.SUTURE_KIT;
+                    surgical |= request != null && request.treatment() == Treatment.SURGICAL_STITCH;
+                }
+            }
+            check(surgical && standard == (count > 0), "select the available thread types");
+            screen.surgicalCount = 0;
+        }
+    }
+
     /** The screen draws in every state, names one thing and starts at the worst part. */
     private static void view() {
+        sutures();
         Tuning t = new Tuning();
         HealthView view = new HealthView();
         Page page = new Page();

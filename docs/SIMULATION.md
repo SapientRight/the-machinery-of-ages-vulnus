@@ -12,8 +12,8 @@ Time from full health to death by one untreated wound, minutes:seconds
 | laceration | 16:00 | 11:19 | 8:00 | does not kill | does not kill | 200:00 |
 | bite | 11:12 | 7:56 | 5:36 | does not kill | does not kill | 80:24 |
 | embedded_object | 12:48 | 9:04 | 6:24 | 32:00 | 42:40 | 85:09 |
-| deep_wound | 6:24 | 3:12 | 1:36 | 17:27 | 24:17 | 62:24 |
-| gunshot | 6:24 | 3:12 | 1:36 | 17:10 | 23:41 | 62:24 |
+| deep_wound | 6:24 | 3:12 | 1:36 | 7:32 | 7:46 | 62:24 |
+| gunshot | 6:24 | 3:12 | 1:36 | 7:32 | 7:46 | 62:24 |
 
 Three lacerations: 5:20. Four heavy wounds and one in the neck (cap): 1:36.
 
@@ -93,8 +93,8 @@ Time from full health to death by one untreated wound, minutes:seconds
 | laceration | 10:00 | 7:05 | 5:00 | does not kill | does not kill | 125:00 |
 | bite | 7:00 | 4:57 | 3:30 | 128:27 | 133:51 | 51:08 |
 | embedded_object | 8:00 | 5:40 | 4:00 | 20:00 | 26:40 | 54:19 |
-| deep_wound | 4:00 | 2:00 | 1:00 | 10:24 | 14:04 | 39:58 |
-| gunshot | 4:00 | 2:00 | 1:00 | 10:20 | 13:56 | 39:58 |
+| deep_wound | 4:00 | 2:00 | 1:00 | 4:43 | 4:51 | 39:58 |
+| gunshot | 4:00 | 2:00 | 1:00 | 4:43 | 4:51 | 39:58 |
 
 Three lacerations: 3:20. Four heavy wounds and one in the neck (cap): 1:00.
 
@@ -189,8 +189,8 @@ Time from full health to death by one untreated wound, minutes:seconds
 | laceration | 7:00 | 4:57 | 3:30 | 74:14 | 89:23 | 35:57 |
 | bite | 4:54 | 3:28 | 2:27 | 64:47 | 70:11 | 29:57 |
 | embedded_object | 5:36 | 3:58 | 2:48 | 14:00 | 18:40 | 31:41 |
-| deep_wound | 2:48 | 1:24 | 0:42 | 7:09 | 9:35 | 25:12 |
-| gunshot | 2:48 | 1:24 | 0:42 | 7:07 | 9:33 | 25:12 |
+| deep_wound | 2:48 | 1:24 | 0:42 | 3:18 | 3:24 | 25:12 |
+| gunshot | 2:48 | 1:24 | 0:42 | 3:18 | 3:24 | 25:12 |
 
 Three lacerations: 2:20. Four heavy wounds and one in the neck (cap): 0:42.
 

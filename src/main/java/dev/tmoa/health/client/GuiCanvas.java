@@ -56,6 +56,14 @@ final class GuiCanvas extends Sketch {
 
     @Override
     public void item(String id, int x, int y) {
+        if ("surgical_stitch".equals(id)) {
+            items.add(new Item(HealthItems.SURGICAL_THREAD.toStack(), x, y));
+            return;
+        }
+        if ("suture_thread".equals(id)) {
+            items.add(new Item(HealthItems.SUTURE_THREAD.toStack(), x, y));
+            return;
+        }
         Treatment treatment = Treatment.byId(id);
         if (treatment != null && treatment.needsItem()) {
             items.add(new Item(HealthItems.of(treatment).toStack(), x, y));

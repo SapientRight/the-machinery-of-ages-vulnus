@@ -23,7 +23,7 @@ import javax.imageio.ImageIO;
 public final class ItemArt {
     private static final int SIZE = 32;
 
-    private enum Look { PLAIN, CLOTH, GAUZE, PLAID, WOOD, METAL, TIN, GLOSS, FLUID, STRIPES, FUR }
+    private enum Look { PLAIN, CLOTH, GAUZE, PLAID, WOOD, METAL, TIN, GLOSS, FLUID, STRIPES, SILK, FUR }
 
     /** @param stain strength of dirt, 0 to 1  @param second colour of the pattern or of the dirt */
     private record Material(String name, int base, Look look, double stain, int second) {
@@ -403,24 +403,85 @@ public final class ItemArt {
         }
         m.gui(12, -24, -40, 1.14, 0, 0).hand(0, -20, -12, 0.36);
 
+        // Keep the original registry name so worn kits retain their remaining uses.
         m = add(all, "suture_kit");
-        m.box(CARD, 2, 0.8, 7.2, 14, 15.2, 8);
-        m.box(GREEN, 2, 12.8, 8, 14, 15.2, 8.3).draw("south", HEADER);
-        for (int i = 0; i < 3; i++) {
-            m.box(THREAD, 1.6, 1.8 + 1.1 * i, 6.8, 14.4, 2.6 + 1.1 * i, 8.5);
-        }
-        // Half an octagon.
-        m.box(STEEL, 6.5, 5.6, 8, 9.5, 6.7, 9);
-        m.box(STEEL, 6.5, 5.6, 8.02, 9.5, 6.7, 8.98).turn("z", 45, 8, 9.2, 8.5);
-        m.box(STEEL, 6.5, 5.6, 8.02, 9.5, 6.7, 8.98).turn("z", -45, 8, 9.2, 8.5);
-        m.box(STEEL, 4.4, 7.7, 8, 5.5, 11.2, 9);
-        m.box(STEEL, 10.5, 7.7, 8, 11.6, 10, 9);
-        m.box(STEEL, 10.8, 10, 8.2, 11.3, 11.6, 8.8);
-        m.box(THREAD, 4.6, 11.2, 8.2, 5.2, 12.2, 8.8);
-        m.box(THREAD, 2.6, 11.7, 8.2, 4.6, 12.2, 8.8);
-        m.box(THREAD, 2.6, 4.6, 8.2, 3.1, 11.9, 8.7);
-        m.box(THREAD, 14.2, 0.2, 7.8, 14.7, 5, 8.3);
-        m.gui(16, -26, 0, 0.98, 0, 0).hand(0, -20, 0, 0.34);
+        m.box(CLEAR, 2.365, 10.543, 7.915, 2.535, 11.217, 8.085);
+        m.box(CLEAR, 2.28, 9.846, 7.83, 2.62, 10.594, 8.17);
+        m.box(CLEAR, 2.18, 8.766, 7.73, 2.72, 9.934, 8.27);
+        m.box(STEEL, 2.482, 6.776, 7.64, 3.202, 8.97, 8.36).turn("z", 22.5, 2.842, 7.873, 8);
+        m.box(SPIRIT, 2.98, 6.936, 8.342, 3.13, 8.986, 8.377).turn("z", 22.5, 3.055, 7.961, 8);
+        m.box(STEEL, 2.843, 5.772, 7.595, 5.125, 6.582, 8.405).turn("z", -45, 3.984, 6.177, 8);
+        m.box(SPIRIT, 3.087, 6.264, 8.387, 5.207, 6.414, 8.422).turn("z", -45, 4.147, 6.339, 8);
+        m.box(STEEL, 4.564, 4.576, 7.56, 6.89, 5.456, 8.44).turn("z", -22.5, 5.727, 5.016, 8);
+        m.box(SPIRIT, 4.74, 5.153, 8.422, 6.89, 5.303, 8.457).turn("z", -22.5, 5.815, 5.228, 8);
+        m.box(STEEL, 6.631, 4.159, 7.555, 8.929, 5.049, 8.445);
+        m.box(SPIRIT, 6.72, 4.759, 8.428, 8.84, 4.909, 8.463);
+        m.box(STEEL, 8.667, 4.561, 7.545, 10.999, 5.471, 8.455).turn("z", 22.5, 9.833, 5.016, 8);
+        m.box(SPIRIT, 8.67, 5.153, 8.438, 10.82, 5.303, 8.473).turn("z", 22.5, 9.745, 5.228, 8);
+        m.box(STEEL, 10.424, 5.717, 7.54, 12.728, 6.637, 8.46).turn("z", 45, 11.576, 6.177, 8);
+        m.box(SPIRIT, 10.353, 6.264, 8.443, 12.473, 6.414, 8.478).turn("z", 45, 11.413, 6.339, 8);
+        m.box(STEEL, 12.248, 6.754, 7.53, 13.188, 8.992, 8.47).turn("z", -22.5, 12.718, 7.873, 8);
+        m.box(SPIRIT, 12.43, 6.936, 8.453, 12.58, 8.986, 8.488).turn("z", -22.5, 12.505, 7.961, 8);
+        m.box(STEEL, 12.455, 8.705, 7, 13.765, 9.375, 9);
+        m.box(STEEL, 12.43, 9.26, 7, 12.77, 11.28, 9);
+        m.box(STEEL, 13.45, 9.26, 7, 13.79, 11.28, 9);
+        m.box(FOIL, 12.45, 11.205, 7, 13.77, 11.595, 9);
+        m.box(STEEL, 12.64, 11.565, 7, 13.58, 11.775, 9);
+        m.gui(16, 20, -22.5, 1.13, 0, 0).hand(0, -20, -22.5, 0.39);
+
+        m = add(all, "suture_thread");
+        Material silk = new Material("silk", 0x426580, Look.SILK, 0, 0);
+        Material rim = new Material("rim", 0xC79158, Look.WOOD, 0, 0);
+        m.round("y", silk, 7.35, 8, 3.65, 4.1, 11.9, false);
+        m.round("y", rim, 7.35, 8, 4.45, 3.2, 4.2, true);
+        m.round("y", rim, 7.35, 8, 4.45, 11.8, 12.8, true);
+        m.round("y", GREEN, 7.35, 8, 2.95, 12.78, 13.01, true);
+        m.box(CARD, 5.95, 12.98, 6.6, 8.75, 13.27, 9.4);
+        m.box(HOLE, 6.54, 13.26, 7.19, 8.16, 13.3, 8.81);
+        m.box(THREAD, 5.7, 6.85, 11.62, 9, 7.15, 11.82).turn("z", 22.5, 7.35, 7, 11.7);
+        m.box(BLUE, 5.7, 8.52, 11.62, 9, 8.85, 11.82).turn("z", -22.5, 7.35, 8.68, 11.7);
+        m.box(BLUE, 8.65, 7.36, 11.67, 10.15, 7.71, 11.99).turn("z", -45, 9.4, 7.53, 11.8);
+        m.box(BLUE, 10.04, 5.28, 11.67, 10.4, 7.19, 11.99).turn("z", 22.5, 10.22, 6.23, 11.8);
+        m.box(BLUE, 10.18, 4.54, 11.68, 12.39, 4.9, 12).turn("z", -45, 11.28, 4.72, 11.8);
+        m.box(BLUE, 11.91, 3.83, 11.67, 13.55, 4.19, 11.99);
+        m.box(BLUE, 13.38, 4.05, 11.68, 14.66, 4.41, 12).turn("z", 22.5, 14, 4.23, 11.8);
+        m.gui(23, -22, 0, 1.14, 0, 0).hand(4, -25, 0, 0.38);
+
+        m = add(all, "surgical_thread");
+        Material pouch = new Material("pouch", 0xE5E8DF, Look.PLAIN);
+        Material teal = new Material("teal", 0x2F8275, Look.PLAIN);
+        Material window = new Material("window", 0x99BABB, Look.GLOSS);
+        m.box(PAPER_EDGE, 3, 2, 7.667, 13, 14, 8.334);
+        m.box(pouch, 2.8, 1.75, 7.572, 13.2, 2.75, 8.428);
+        m.box(window, 2.8, 2.155, 8.392, 13.2, 2.325, 8.508);
+        m.box(pouch, 2.8, 13.25, 7.572, 13.2, 14.25, 8.428);
+        m.box(window, 2.8, 13.675, 8.392, 13.2, 13.845, 8.508);
+        m.box(pouch, 3.475, 2.725, 8.094, 12.525, 13.275, 8.747);
+        m.box(teal, 3.475, 10.955, 8.66, 12.525, 13.205, 8.935);
+        m.box(pouch, 4.35, 11.88, 8.921, 5.75, 12.28, 9.051);
+        m.box(pouch, 4.84, 11.395, 8.928, 5.26, 12.765, 9.073);
+        m.box(pouch, 6.705, 12.215, 8.892, 10.635, 12.505, 9.051);
+        m.box(window, 4.025, 4.625, 8.652, 11.975, 10.675, 9.058);
+        m.box(CLEAR, 4.375, 4.955, 8.914, 11.625, 10.345, 9.261);
+        m.box(THREAD, 10.36, 6.84, 9.16, 10.72, 8.5, 9.682);
+        m.box(THREAD, 8.821, 8.904, 9.16, 10.771, 9.264, 9.682).turn("z", -45, 9.796, 9.084, 9.421);
+        m.box(THREAD, 6.71, 9.49, 9.16, 9.29, 9.85, 9.682);
+        m.box(THREAD, 5.229, 8.904, 9.16, 7.179, 9.264, 9.682).turn("z", 45, 6.204, 9.084, 9.421);
+        m.box(THREAD, 5.28, 6.84, 9.16, 5.64, 8.5, 9.682);
+        m.box(THREAD, 5.229, 6.076, 9.16, 7.179, 6.436, 9.682).turn("z", -45, 6.204, 6.256, 9.421);
+        m.box(THREAD, 6.71, 5.49, 9.16, 9.29, 5.85, 9.682);
+        m.box(THREAD, 8.821, 6.076, 9.16, 10.771, 6.436, 9.682).turn("z", 45, 9.796, 6.256, 9.421);
+        m.box(silk, 9.76, 7.02, 9.204, 10.08, 8.32, 9.725);
+        m.box(silk, 8.658, 8.5, 9.204, 10.058, 8.82, 9.725).turn("z", -45, 9.358, 8.66, 9.464);
+        m.box(silk, 6.86, 8.91, 9.204, 9.14, 9.23, 9.725);
+        m.box(silk, 5.942, 8.5, 9.204, 7.342, 8.82, 9.725).turn("z", 45, 6.642, 8.66, 9.464);
+        m.box(silk, 5.92, 7.02, 9.204, 6.24, 8.32, 9.725);
+        m.box(silk, 5.942, 6.52, 9.204, 7.342, 6.84, 9.725).turn("z", -45, 6.642, 6.68, 9.464);
+        m.box(silk, 6.86, 6.11, 9.204, 9.14, 6.43, 9.725);
+        m.box(silk, 8.658, 6.52, 9.204, 10.058, 6.84, 9.725).turn("z", 45, 9.358, 6.68, 9.464);
+        m.box(THREAD, 7.495, 5.265, 9.602, 11.045, 5.575, 9.965).turn("z", -22.5, 9.27, 5.42, 9.784);
+        m.box(silk, 4.25, 3.6, 8.703, 8.09, 3.88, 8.95);
+        m.gui(14, -22, 0, 1.08, 0, 0).hand(0, -20, 0, 0.34);
 
         m = add(all, "tourniquet");
         double t = 5.8 * 0.41421;
@@ -678,6 +739,7 @@ public final class ItemArt {
                         colour = mix(colour, m.name.equals("plaid") ? m.second : 0x4C5258, across && down ? 0.95 : across || down
                                 ? 0.45 : 0);
                     }
+                    case SILK -> by += y % 3 == 0 ? -0.24 : y % 3 == 1 ? 0.15 : 0;
                     case STRIPES -> colour = x % 6 == 4 || x % 6 == 5 ? m.second : colour;
                     case FUR -> by += (random.nextDouble() - 0.5) * 0.26;
                     case WOOD -> by += ((x * 7 + (y / 5) * 3) % 4 - 1.5) * 0.07;

@@ -1,5 +1,7 @@
 # Design of Vulnus
 
+See [Sutures](SUTURES.md) for the revised 0.6.1 treatment rules.
+
 Why every rule is as it is. How to build is in the [README](../README.md), how to use it in a pack in the [guide for modpack
 makers](MODPACK_GUIDE.md).
 
@@ -132,7 +134,7 @@ the warning is said once more, whatever was said before. The darkness comes and 
 
 Pressing on a wound (crouch still with an empty hand) halves the bleeding. Water cools burns. Used dressings and the
 tourniquet come back. Glass can cut a bare hand. Blood can be donated. Crouch and use an empty hand on a player to see their
-wounds. A totem closes all wounds. Stitching without painkillers hurts. The first aid kit does two steps at once.
+wounds. A totem closes all wounds. Stitching causes temporary pain that painkillers reduce. The first aid kit does two steps at once.
 
 ## Emblem
 
@@ -207,3 +209,7 @@ the entries in the order of `HealthConfig`: the switches a player looks for firs
 - The preview is drawn by our own code with the same layout, not by the game.
 - Never tried on a dedicated server or with several players.
 - `blood_bag`, `dirty_rag` and `dirty_bandage` have no crafting recipe on purpose. Hospital loot belongs to another job.
+
+## Landing distance
+
+LandingMixin reads the last vertical step during ServerPlayer.doCheckFallDamage. Vanilla excludes that step from fallDistance. The hook clears the value on return and leaves damage unchanged.

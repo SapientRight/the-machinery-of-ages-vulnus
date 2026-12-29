@@ -2,7 +2,7 @@
   "required": true,
   "package": "dev.tmoa.health.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": ["FoodDataMixin"],
+  "mixins": ["FoodDataMixin", "LandingMixin"],
   "client": ["GameRendererMixin", "PlayerModelMixin"],
   "injectors": {
     "defaultRequire": 1

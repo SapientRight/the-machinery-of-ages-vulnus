@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "tmoa_health:suture_thread"
+    },
+    {
+      "item": "tmoa_health:suture_thread"
+    },
+    {
+      "item": "minecraft:paper"
+    },
+    {
+      "item": "minecraft:paper"
+    },
+    {
+      "item": "minecraft:honeycomb"
+    },
+    {
+      "item": "tmoa_health:medical_alcohol"
+    }
+  ],
+  "result": {
+    "id": "tmoa_health:surgical_thread",
+    "count": 2
+  }
+}

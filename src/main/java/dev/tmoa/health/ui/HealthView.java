@@ -41,6 +41,7 @@ public final class HealthView {
     /** How many of each treatment the viewer carries. */
     public final Map<Treatment, Integer> stock = new EnumMap<>(Treatment.class);
     /** Name of another player, or null for the own body. */
+    public int threadCount, surgicalCount;
     public String patient;
     /** Whether a zombie virus exists in this game, so that a cold must not be taken for it. */
     public boolean virus;
@@ -137,6 +138,9 @@ public final class HealthView {
         boolean onlyDressing = !body.healed(under).isEmpty() && body.on(under).isEmpty();
         String state = onlyDressing ? "tmoa_health.fact.dressing_left"
                 : "tmoa_health.state." + Advice.state(body, under, tuning).name().toLowerCase(Locale.ROOT);
+        if (onlyDressing && body.healed(under).stream().anyMatch(w -> w.manualStitches)) {
+            state = "tmoa_health.fact.stitches_left";
+        }
         return c.tr("tmoa_health.part." + under.id) + ": " + c.tr(state);
     }
 

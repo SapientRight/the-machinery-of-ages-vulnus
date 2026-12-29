@@ -4,7 +4,7 @@ license="All Rights Reserved"
 
 [[mods]]
 modId="tmoa_health"
-version="0.4.1"
+version="0.6.1"
 displayName="The Machinery of Ages: Vulnus"
 description='''
 Thirteen body parts, wounds that bleed and heal, and simple treatment without minigames. Press H to see how you are.

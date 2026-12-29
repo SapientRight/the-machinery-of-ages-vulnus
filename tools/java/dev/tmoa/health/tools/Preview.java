@@ -284,6 +284,7 @@ public final class Preview {
             view.select(part);
         }
         int count = 1;
+        view.threadCount = 5;
         for (Treatment treatment : List.of(Treatment.SUTURE_KIT, Treatment.ANTISEPTIC, Treatment.TOURNIQUET, Treatment.BANDAGE,
                 Treatment.RAG, Treatment.PAINKILLERS, Treatment.SALINE,
                 Treatment.ANTIBIOTICS, Treatment.HEAT_PACK, Treatment.COOLING_CLOTH, Treatment.ALCOHOL_WIPE)) {

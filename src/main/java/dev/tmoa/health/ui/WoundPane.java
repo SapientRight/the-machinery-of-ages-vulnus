@@ -94,7 +94,10 @@ final class WoundPane {
     /** What is wrong with a wound, and what it needs. When there is no room for both, what it needs. */
     private String describe(Canvas c, Wound w, int room) {
         if (w.over) {
-            return c.tr("tmoa_health.fact.dressing_left");
+            return c.tr(w.manualStitches ? "tmoa_health.fact.stitches_left" : "tmoa_health.fact.dressing_left");
+        }
+        if (w.exposed()) {
+            return c.tr("tmoa_health.fact.exposed");
         }
         String fact = fact(w);
         String now = fact == null ? c.tr("tmoa_health.fact.healed", Math.round(w.heal * 20) * 5) : c.tr("tmoa_health.fact." + fact);

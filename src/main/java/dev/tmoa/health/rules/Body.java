@@ -19,7 +19,7 @@ public final class Body {
 
     public final List<Wound> wounds = new ArrayList<>();
     /**
-     * Dressings on healed skin. They stay until someone takes them off, and do nothing at all: no rule looks in here, and
+     * Dressings and standard stitches on healed skin. They have no effect on health and
      * a body with nothing else is healthy.
      */
     public final List<Wound> healed = new ArrayList<>();
@@ -79,13 +79,13 @@ public final class Body {
         nextId = Math.max(nextId, wound.id + 1);
     }
 
-    /** The dressing of a healed wound stays where it is. A splint, stitches and salve are used up. */
+    /** The dressing of a healed wound stays where it is. Standard stitches stay until removed. */
     public void leave(Wound wound) {
-        if (!wound.dressed()) {
+        if (!wound.dressed() && !wound.manualStitches) {
             return;
         }
-        List<Wound> old = healed(wound.part);
-        if (old.size() >= OLD_DRESSINGS) {
+        List<Wound> old = healed(wound.part).stream().filter(w -> !w.manualStitches).toList();
+        if (!wound.manualStitches && old.size() >= OLD_DRESSINGS) {
             healed.remove(old.get(0));
         }
         wound.finish();
@@ -288,12 +288,13 @@ public final class Body {
         }
     }
 
-    /** Takes a healed wound off the list and leaves only its dressing. A wound that is still infected does not close. */
+    /** Takes a healed wound off the list and keeps its dressing and standard stitches. A wound that is still infected does not close. */
     private boolean closed(Iterator<Wound> all, Wound wound) {
         if (wound.heal < 1 || wound.infection >= 0.25) {
             return false;
         }
         all.remove();
+        wound.stitched = wound.manualStitches;
         leave(wound);
         return true;
     }

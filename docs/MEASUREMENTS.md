@@ -5,18 +5,18 @@ sounds, sending) is not in here.
 
 | what | cost |
 |---|---|
-| server pass of one second, 1 hurt player with 4 wounds | 0.27 µs (0.0005 % of the 50 ms of one tick) |
-| server pass of one second, 20 hurt players with 4 wounds | 5.3 µs (0.0107 % of the 50 ms of one tick) |
-| server pass of one second, 100 hurt players with 4 wounds | 26.8 µs (0.0536 % of the 50 ms of one tick) |
+| server pass of one second, 1 hurt player with 4 wounds | 0.31 µs (0.0006 % of the 50 ms of one tick) |
+| server pass of one second, 20 hurt players with 4 wounds | 5.9 µs (0.0117 % of the 50 ms of one tick) |
+| server pass of one second, 100 hurt players with 4 wounds | 30.4 µs (0.0609 % of the 50 ms of one tick) |
 | finding the profile of a zombie hit | 0.02 µs |
-| whole wound decision of one zombie hit | 0.15 µs |
-| the same for 60 zombies that all hit in one tick | 9.3 µs |
+| whole wound decision of one zombie hit | 0.18 µs |
+| the same for 60 zombies that all hit in one tick | 10.9 µs |
 | packet, healthy / 1 wound / 4 wounds / 13 wounds | 20 / 29 / 56 / 138 bytes |
 | packets to a player with 4 wounds in 5 minutes | 34 |
 | packets to a healthy player | 1 at login, then only when the body heat changes by a tenth |
 | main screen by default, healthy or hurt | nothing is drawn, apart from the fading |
-| corner figure, when a player switches it on | 15 rectangles in 1 draw call; layout 0.22 µs, only when something changed |
-| health screen, hurt | 149 rectangles in 1 draw call, 4 items, 23 texts; layout 6.6 µs, only when something changed |
+| corner figure, when a player switches it on | 15 rectangles in 1 draw call; layout 0.23 µs, only when something changed |
+| health screen, hurt | 144 rectangles in 1 draw call, 4 items, 22 texts; layout 7.2 µs, only when something changed |
 
 Boxes per item model (a flat vanilla item has up to a few dozen thin ones):
 
@@ -45,7 +45,9 @@ Boxes per item model (a flat vanilla item has up to a few dozen thin ones):
 | saline | 14 |
 | splint | 12 |
 | sterile_bandage | 10 |
-| suture_kit | 15 |
+| surgical_thread | 30 |
+| suture_kit | 22 |
+| suture_thread | 25 |
 | tourniquet | 16 |
 | tweezers | 15 |
 | winter_boots | 10 |

@@ -10,11 +10,14 @@ public final class Advice {
     /** The next step of the treatment, or null when only time is needed. */
     public static Treatment next(Body body, Wound w, Tuning t) {
         if (w.over) {
-            return null;
+            return w.manualStitches ? Treatment.REMOVE_STITCHES : null;
         }
         boolean heavy = w.type.bleeding == WoundType.Bleeding.HEAVY;
         if (w.lodged) {
             return Treatment.TWEEZERS;
+        }
+        if (w.exposed()) {
+            return Treatment.BANDAGE;
         }
         if (w.type.open() && w.type != WoundType.SCRATCH && w.cleanSeconds <= 0 && w.dirt > (heavy && !w.stitched ? 0.1 : t.harmlessDirt)) {
             return Treatment.ANTISEPTIC;

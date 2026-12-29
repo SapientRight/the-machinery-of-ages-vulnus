@@ -7,7 +7,7 @@ import java.util.Arrays;
  * client can ask the same rules as the server.
  */
 public final class BodyWire {
-    private static final int HEAD = 13, PER_WOUND = 9, OVER = 64;
+    private static final int HEAD = 13, PER_WOUND = 9, OVER = 64, MANUAL = 128;
 
     private BodyWire() {
     }
@@ -41,7 +41,7 @@ public final class BodyWire {
             out[at + 6] = w.dressing.ordinal();
             out[at + 7] = (int) (w.dressingDirt * 10);
             out[at + 8] = (w.stitched ? 1 : 0) | (w.lodged ? 2 : 0) | (w.splinted ? 4 : 0) | (w.cooled ? 8 : 0) | (w.salved ? 16 : 0)
-                    | (w.cleanSeconds >= 60 ? 32 : 0);
+                    | (w.cleanSeconds >= 60 ? 32 : 0) | (w.manualStitches ? MANUAL : 0);
             at += PER_WOUND;
         }
         for (Wound w : b.healed) {
@@ -50,7 +50,7 @@ public final class BodyWire {
             out[at + 2] = w.type.ordinal();
             out[at + 3] = 20;
             out[at + 6] = w.dressing.ordinal();
-            out[at + 8] = OVER;
+            out[at + 8] = OVER | (w.manualStitches ? MANUAL : 0);
             at += PER_WOUND;
         }
         return out;
@@ -85,7 +85,8 @@ public final class BodyWire {
             w.dressing = pick(Dressing.ALL, in[at + 6]);
             w.dressingDirt = in[at + 7] / 10.0;
             int flags = in[at + 8];
-            w.stitched = (flags & 1) != 0;
+            w.manualStitches = (flags & MANUAL) != 0;
+            w.stitched = w.manualStitches || (flags & 1) != 0;
             w.lodged = (flags & 2) != 0;
             w.splinted = (flags & 4) != 0;
             w.cooled = (flags & 8) != 0;

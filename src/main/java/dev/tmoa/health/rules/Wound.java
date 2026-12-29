@@ -15,8 +15,8 @@ public final class Wound {
     public double dressingDirt;
     /** Antiseptic keeps new dirt out for this long. */
     public double cleanSeconds;
-    public boolean stitched, lodged, splinted, cooled, salved;
-    /** The wound is gone and only its dressing is left. Such an entry is in {@link Body#healed}, never among the wounds. */
+    public boolean stitched, manualStitches, lodged, splinted, cooled, salved;
+    /** The wound is gone and only a dressing or thread remains. Such an entry is in {@link Body#healed}, never among the wounds. */
     public boolean over;
 
     public Wound(Part part, WoundType type) {
@@ -26,12 +26,18 @@ public final class Wound {
         this.lodged = type == WoundType.EMBEDDED;
     }
 
-    /** What is left of a healed wound: where it was, what it was, and the dressing. */
+    /** What is left of a healed wound: where it was, what it was, and any dressing or thread. */
     void finish() {
         over = true;
         heal = 1;
         dirt = infection = dressingDirt = cleanSeconds = 0;
-        stitched = lodged = splinted = cooled = salved = false;
+        stitched = manualStitches;
+        lodged = splinted = cooled = salved = false;
+    }
+
+    /** Fresh stitches are more vulnerable without a bandage. */
+    public boolean exposed() {
+        return stitched && heal < 0.4 && (dressing == Dressing.NONE || dressing == Dressing.RAG);
     }
 
     public boolean dressed() {

@@ -108,7 +108,7 @@ def languages(files):
             need(holes(text) == holes(english.get(key, '')), f'{name}: {key} has other placeholders')
     part, wound, treat = (re.findall(r'^\s+\w+\("([a-z_]+)"', source(f'rules/{n}.java'), re.M)
                           for n in ('Part', 'WoundType', 'Treatment'))
-    need(len(part) == 13 and len(wound) == 11 and len(treat) == 20, f'read {len(part)} parts, {len(wound)} wounds, {len(treat)} treatments')
+    need(len(part) == 13 and len(wound) == 11 and len(treat) == 22, f'read {len(part)} parts, {len(wound)} wounds, {len(treat)} treatments')
     keys = [f'{MOD}.part.{n}' for n in part] + [f'{MOD}.wound.{n}' for n in wound] + [f'{MOD}.{k}.{n}' for n in treat
             for k in ('treat', 'effect')]
     code = '\n'.join(p.read_text(encoding='utf-8') for p in (HERE / 'src/main/java').rglob('*.java'))
@@ -140,7 +140,7 @@ def languages(files):
         elif not text.endswith(('.toml', '.json')):
             keys.append(text)
     main_lines = re.findall(r'"(\w+)"', ' '.join(re.findall(r'^\s+return .*', source('ui/MainLine.java'), re.M)))
-    need(len(main_lines) == 18, f'read {len(main_lines)} main lines')
+    need(len(main_lines) == 19, f'read {len(main_lines)} main lines')
     keys += [f'{MOD}.main.{k}{o}' for k in main_lines for o in ('', '.other')]
     keys += settings(english)
     for key in keys:
@@ -149,8 +149,8 @@ def languages(files):
 
 
 def items(files, treat, english):
-    names = [n for n in treat if not n.startswith('remove_')] + ['dirty_rag', 'dirty_bandage', 'fermented_mash',
-            'medical_alcohol'] + WARM + HEAT
+    names = [n for n in treat if n != 'surgical_stitch' and not n.startswith('remove_')] + ['dirty_rag', 'dirty_bandage', 'fermented_mash',
+            'medical_alcohol', 'suture_thread', 'surgical_thread'] + WARM + HEAT
     models = {n.rsplit('/', 1)[1][:-5] for n in files if n.startswith(f'assets/{MOD}/models/item/')}
     need(models == set(names), f'models and items differ: {models ^ set(names)}')
     for name in names:
@@ -348,6 +348,8 @@ def sides(files):
     with zipfile.ZipFile(UNIVERSAL.parents[3] / 'minecraft/client/1.21.1-20240808.144430/client-1.21.1-20240808.144430-srg.jar'
                          if (UNIVERSAL.parents[3] / 'minecraft').exists() else
                          UNIVERSAL.parents[4] / 'minecraft/client/1.21.1-20240808.144430/client-1.21.1-20240808.144430-srg.jar') as z:
+        player = z.read('net/minecraft/server/level/ServerPlayer.class')
+        need(b'doCheckFallDamage' in player and b'(DDDZ)V' in player, 'the landing hook target is missing')
         food = z.read('net/minecraft/world/food/FoodData.class')
         model = z.read('net/minecraft/client/model/PlayerModel.class')
         renderer = z.read('net/minecraft/client/renderer/GameRenderer.class')
@@ -382,7 +384,7 @@ def main():
             json.loads(data)
         need(b'\\Users\\' not in data and b'/Users/' not in data and b'@gmail' not in data, f'private data in {n}')
     mixins = json.loads(files[f'{MOD}.mixins.json'])
-    need(mixins['mixins'] == ['FoodDataMixin'] and mixins['client'] == ['GameRendererMixin', 'PlayerModelMixin'],
+    need(mixins['mixins'] == ['FoodDataMixin', 'LandingMixin'] and mixins['client'] == ['GameRendererMixin', 'PlayerModelMixin'],
             'a new mixin: explain it in docs/DESIGN.md first')
     need(not [n for n in files if '/shaders/' in n], 'no shaders')
     shown = b''.join(d for n, d in files.items() if '/lang/' in n or n.endswith(('.toml', '.mcmeta')))

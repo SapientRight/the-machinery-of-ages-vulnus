@@ -28,12 +28,15 @@ final class Healing {
         };
     }
 
-    /** Nothing closes over a bullet, and a bandage alone only holds a deep wound together. */
+    /** Stitches hold without a bandage but heal more slowly. */
     private static double heavy(Wound wound) {
         if (wound.lodged) {
             return 0;
         }
-        return wound.stitched ? wound.dressed() ? 1 : 0.6 : wound.dressed() ? 0.15 : 0;
+        if (wound.heal < 0.4 && !wound.stitched) {
+            return 0;
+        }
+        return wound.dressed() && !wound.exposed() ? 1 : 0.6;
     }
 
     /** Healing of one second, as a share of the whole wound. */

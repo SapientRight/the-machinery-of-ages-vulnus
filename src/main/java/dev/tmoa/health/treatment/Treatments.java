@@ -59,6 +59,13 @@ public final class Treatments {
         }
         Body body = patient.getData(HealthMod.BODY).body;
         Tuning t = Tuning.active;
+        if (treatment == Treatment.SUTURE_KIT && !thread(giver, Treatment.SURGICAL_STITCH).isEmpty()
+                && (giver.getOffhandItem().is(HealthItems.SURGICAL_THREAD.get()) || thread(giver, treatment).isEmpty())) {
+            treatment = Treatment.SURGICAL_STITCH;
+        }
+        if (treatment == Treatment.TWEEZERS && treatment.worst(body, t) == null) {
+            treatment = Treatment.REMOVE_STITCHES;
+        }
         Part part = Part.CHEST;
         int wound = 0;
         if (treatment.onWound) {
@@ -97,6 +104,10 @@ public final class Treatments {
             return false;
         }
         if (treatment.needsItem() && find(giver, treatment).isEmpty()) {
+            return false;
+        }
+        if (treatment.tool() == Treatment.SUTURE_KIT && thread(giver, treatment).isEmpty()) {
+            giver.displayClientMessage(Component.translatable("tmoa_health.message.need_thread"), true);
             return false;
         }
         double slowness = own.body.ill.clumsy() ? HealthNetwork.CLUMSY : 1;
@@ -151,6 +162,14 @@ public final class Treatments {
         if (action.treatment.fit(body, action.part, wound, t) <= 0 || action.treatment.needsItem() && stack.isEmpty()) {
             return;
         }
+        // Recheck both supplies on the server before charging either one.
+        if (action.treatment.tool() == Treatment.SUTURE_KIT) {
+            ItemStack spool = thread(giver, action.treatment);
+            if (spool.isEmpty()) {
+                return;
+            }
+            use(giver, spool);
+        }
         use(giver, stack);
         float change = (float) (action.treatment.health(body, t) * action.patient.getMaxHealth());
         Treatment.Leftover left = action.treatment.apply(body, action.part, wound, t);
@@ -191,6 +210,18 @@ public final class Treatments {
             case TOURNIQUET -> HealthItems.of(Treatment.TOURNIQUET).toStack();
             case FILLED_BAG -> HealthItems.of(Treatment.BLOOD_BAG).toStack();
         };
+    }
+
+    private static ItemStack thread(ServerPlayer giver, Treatment choice) {
+        boolean surgical = choice == Treatment.SURGICAL_STITCH;
+        Inventory inventory = giver.getInventory();
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            ItemStack stack = inventory.getItem(i);
+            if (stack.is(surgical ? HealthItems.SURGICAL_THREAD.get() : HealthItems.SUTURE_THREAD.get())) {
+                return stack;
+            }
+        }
+        return ItemStack.EMPTY;
     }
 
     /** The hands first, then the inventory. */

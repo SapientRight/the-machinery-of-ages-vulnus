@@ -21,7 +21,9 @@ public enum Treatment {
     BLOOD_BAG("blood_bag", 10, false),
     EMPTY_BLOOD_BAG("empty_blood_bag", 10, false),
     REMOVE_DRESSING("remove_dressing", 2, true),
-    REMOVE_TOURNIQUET("remove_tourniquet", 2, false);
+    REMOVE_TOURNIQUET("remove_tourniquet", 2, false),
+    SURGICAL_STITCH("surgical_stitch", 8, true),
+    REMOVE_STITCHES("remove_stitches", 6, true);
 
     public static final Treatment[] ALL = values();
 
@@ -48,6 +50,10 @@ public enum Treatment {
         return null;
     }
 
+    public Treatment tool() {
+        return this == SURGICAL_STITCH ? SUTURE_KIT : this == REMOVE_STITCHES ? TWEEZERS : this;
+    }
+
     public boolean needsItem() {
         return this != REMOVE_DRESSING && this != REMOVE_TOURNIQUET;
     }
@@ -63,7 +69,9 @@ public enum Treatment {
     /** 0 when it does not help, else how urgent it is. Quick use takes the most urgent wound. */
     public double fit(Body body, Part part, Wound w, Tuning t) {
         if (w != null && w.over) {
-            // Only the dressing is left of it. What helps the limb or the whole body still does.
+            if (this == REMOVE_STITCHES) {
+                return w.part == part && w.manualStitches ? 0.01 : 0;
+            }
             if (this == REMOVE_DRESSING) {
                 return w.part == part && w.dressed() ? 0.01 : 0;
             }
@@ -117,13 +125,21 @@ public enum Treatment {
         if (w == null || w.part != part) {
             return 0;
         }
+        // Reserve space in the bounded body packet without silently discarding old sutures.
+        if (this == SUTURE_KIT && body.healed.size() + body.wounds.size() >= 40
+                && java.util.stream.Stream.concat(body.healed.stream(), body.wounds.stream())
+                        .filter(old -> old.manualStitches).count() >= 40) {
+            return 0;
+        }
         double bleeding = 1000 * body.bleeding(w, t);
         double worst = w.type.pain * (1 - w.heal) + w.infection;
         return switch (this) {
-            case RAG, BANDAGE, STERILE_BANDAGE -> dressable(w) && (!w.dressed() || w.needsNewDressing()) ? bleeding + worst + 0.01 : 0;
-            case FIRST_AID_KIT -> dressable(w) && w.type.open() && (!w.dressed() || w.needsNewDressing()) ? bleeding + worst + 0.01 : 0;
+            case RAG -> dressable(w) && !w.exposed() && (!w.dressed() || w.needsNewDressing()) ? bleeding + worst + 0.01 : 0;
+            case BANDAGE, STERILE_BANDAGE -> dressable(w) && canWrap(w) ? bleeding + worst + 0.01 : 0;
+            case FIRST_AID_KIT -> dressable(w) && w.type.open() && canWrap(w) ? bleeding + worst + 0.01 : 0;
+            case REMOVE_STITCHES -> w.stitched && w.heal < 1 ? 0.01 : 0;
             case TWEEZERS -> w.lodged ? bleeding + worst : 0;
-            case SUTURE_KIT -> w.type.bleeding == WoundType.Bleeding.HEAVY && !w.stitched && !w.lodged && w.heal < 0.4
+            case SUTURE_KIT, SURGICAL_STITCH -> w.type.bleeding == WoundType.Bleeding.HEAVY && !w.stitched && !w.lodged && w.heal < 0.4
                     ? bleeding + worst : 0;
             case ANTISEPTIC -> w.type.open() && w.cleanSeconds < 60 && (w.dirt > 0.02 || w.infection > 0) ? w.dirt + 2 * w.infection : 0;
             case ALCOHOL_WIPE -> w.type.open() && w.cleanSeconds < 60 && w.dirt > 0.02 ? w.dirt + w.infection : 0;
@@ -134,6 +150,10 @@ public enum Treatment {
         };
     }
 
+    private static boolean canWrap(Wound w) {
+        return !w.dressed() || w.needsNewDressing() || w.exposed();
+    }
+
     private static boolean dressable(Wound w) {
         return w.type != WoundType.BRUISE && w.type != WoundType.FRACTURE;
     }
@@ -142,7 +162,8 @@ public enum Treatment {
     public Wound worst(Body body, Tuning t) {
         Wound worst = null;
         double most = 0;
-        for (Wound wound : body.wounds) {
+        // Quick use never reopens a wound. Early removal requires an explicit selection.
+        for (Wound wound : this == REMOVE_STITCHES ? body.healed : body.wounds) {
             double fit = fit(body, wound.part, wound, t);
             if (fit > most) {
                 most = fit;
@@ -157,6 +178,12 @@ public enum Treatment {
             case RAG, BANDAGE, STERILE_BANDAGE -> {
                 Leftover old = undress(w);
                 w.dressing = dressing();
+                if (w.stitched && this != RAG) {
+                    if (this == STERILE_BANDAGE) {
+                        // Prevent surface contamination without curing an established infection.
+                        w.dirt = Math.min(w.dirt, t.harmlessDirt);
+                    }
+                }
                 if (this == RAG && w.cleanSeconds <= 0 && w.type.open()) {
                     w.dirt = Math.min(1, w.dirt + t.ragDirt);
                 }
@@ -169,7 +196,9 @@ public enum Treatment {
                 return old;
             }
             case REMOVE_DRESSING -> {
-                body.healed.remove(w);
+                if (!w.manualStitches) {
+                    body.healed.remove(w);
+                }
                 return undress(w);
             }
             case TOURNIQUET -> body.tourniquet[part.limb()] = 0;
@@ -186,10 +215,21 @@ public enum Treatment {
                 hurt(body, 0.2);
                 return old;
             }
-            case SUTURE_KIT -> {
+            case REMOVE_STITCHES -> {
+                if (w.over) {
+                    body.healed.remove(w);
+                } else {
+                    w.heal = 0;
+                }
+                w.manualStitches = w.stitched = false;
+                return undress(w);
+            }
+            case SUTURE_KIT, SURGICAL_STITCH -> {
+                w.manualStitches = this == SUTURE_KIT;
                 Leftover old = undress(w);
                 w.stitched = true;
-                hurt(body, 0.25);
+                // The normal pain calculation applies any active painkiller.
+                body.ache = Math.min(0.5, body.ache + 0.4);
                 return old;
             }
             case ANTISEPTIC -> {

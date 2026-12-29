@@ -9,6 +9,7 @@ import dev.tmoa.health.body.PlayerBody;
 import dev.tmoa.health.illness.IllnessEvents;
 import dev.tmoa.health.rules.Part;
 import dev.tmoa.health.rules.Profile;
+import dev.tmoa.health.rules.Stitches;
 import dev.tmoa.health.rules.Tuning;
 import dev.tmoa.health.rules.Wound;
 import dev.tmoa.health.rules.WoundType;
@@ -93,7 +94,9 @@ public final class DamageEvents {
             return null;
         }
         Part part = profile.part(player.getRandom()::nextDouble, height(player, source));
-        return new PlayerBody.Aimed(source, profile, part, armour(player, part.slot) * part.cover);
+        double blocks = source.is(DamageTypeTags.IS_FALL)
+                ? Stitches.distance(player.fallDistance, player.getData(HealthMod.BODY).landingStep) : 0;
+        return new PlayerBody.Aimed(source, profile, part, armour(player, part.slot) * part.cover, blocks);
     }
 
     private static double armour(ServerPlayer player, Part.Slot slot) {
@@ -151,6 +154,14 @@ public final class DamageEvents {
         state.pending = null;
         PlayerBody.Aimed aimed = hit.aimed;
         double full = player.getMaxHealth();
+        if (!state.body.wounds.isEmpty()) {
+            Stitches.Impact impact = Stitches.classify(aimed.source().is(DamageTypeTags.IS_FALL),
+                    aimed.source().is(DamageTypeTags.IS_EXPLOSION), aimed.profile().dose() == null && aimed.profile().interrupts(),
+                    aimed.fallBlocks(), hit.most);
+            if (impact != Stitches.Impact.NONE && Stitches.apply(state.body, impact, aimed.part(), player.getRandom()::nextDouble)) {
+                player.displayClientMessage(Component.translatable("tmoa_health.message.reopened"), true);
+            }
+        }
         Wound wound = Wounding.hit(state.body, aimed.profile(), aimed.part(), hit.amount * 20 / full, player.getHealth() / full,
                 aimed.armour(), Tuning.active,
                 player.getRandom()::nextDouble);

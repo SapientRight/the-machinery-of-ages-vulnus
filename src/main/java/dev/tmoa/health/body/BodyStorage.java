@@ -91,7 +91,9 @@ public final class BodyStorage implements IAttachmentSerializer<CompoundTag, Pla
         w.dressing = Dressing.ALL[Math.floorMod(tag.getInt("dressing"), Dressing.ALL.length)];
         w.dressingDirt = tag.getDouble("dressing_dirt");
         w.cleanSeconds = tag.getDouble("clean");
-        w.stitched = tag.getBoolean("stitched");
+        w.manualStitches = tag.getBoolean("manual_stitches");
+        w.stitched = w.manualStitches || tag.getBoolean("stitched");
+
         w.lodged = tag.getBoolean("lodged");
         w.splinted = tag.getBoolean("splinted");
         w.cooled = tag.getBoolean("cooled");
@@ -158,6 +160,7 @@ public final class BodyStorage implements IAttachmentSerializer<CompoundTag, Pla
         tag.putDouble("dressing_dirt", w.dressingDirt);
         tag.putDouble("clean", w.cleanSeconds);
         tag.putBoolean("stitched", w.stitched);
+        tag.putBoolean("manual_stitches", w.manualStitches);
         tag.putBoolean("lodged", w.lodged);
         tag.putBoolean("splinted", w.splinted);
         tag.putBoolean("cooled", w.cooled);
@@ -165,13 +168,14 @@ public final class BodyStorage implements IAttachmentSerializer<CompoundTag, Pla
         return tag;
     }
 
-    /** Of a healed wound only the place, the kind and the dressing are left. */
+    /** Of a healed wound only the place, the kind, the dressing and standard stitches are left. */
     private static CompoundTag writeHealed(Wound w) {
         CompoundTag tag = new CompoundTag();
         tag.putInt("id", w.id);
         tag.putString("part", w.part.id);
         tag.putString("type", w.type.id);
         tag.putInt("dressing", w.dressing.ordinal());
+        tag.putBoolean("manual_stitches", w.manualStitches);
         return tag;
     }
 }

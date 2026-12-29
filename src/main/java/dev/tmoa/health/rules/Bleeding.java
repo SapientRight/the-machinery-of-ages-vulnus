@@ -20,7 +20,8 @@ public final class Bleeding {
         rate *= Math.max(0, 1 - wound.heal / CLOSED);
         if (wound.dressed()) {
             // Light bleeding stops under any dressing, unless something still sits in the wound.
-            rate *= heavy || wound.lodged ? t.leak(wound.dressing) : 0;
+            // A dressing alone can slow a deep bleed by at most a quarter.
+            rate *= heavy ? 0.75 + 0.25 * t.leak(wound.dressing) : wound.lodged ? t.leak(wound.dressing) : 0;
         }
         if (body.hasTourniquet(wound.part)) {
             rate *= t.tourniquetLeak;

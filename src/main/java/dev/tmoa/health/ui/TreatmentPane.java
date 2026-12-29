@@ -13,6 +13,7 @@ final class TreatmentPane {
     /** Order in which the treatments are listed, which is also the order of a full treatment. */
     private static final Treatment[] ORDER = {
             Treatment.TOURNIQUET, Treatment.TWEEZERS, Treatment.ANTISEPTIC, Treatment.ALCOHOL_WIPE, Treatment.SUTURE_KIT,
+            Treatment.SURGICAL_STITCH, Treatment.REMOVE_STITCHES,
             Treatment.COOLING_CLOTH, Treatment.BURN_SALVE, Treatment.SPLINT, Treatment.HEAT_PACK,
             Treatment.FIRST_AID_KIT, Treatment.STERILE_BANDAGE, Treatment.BANDAGE, Treatment.RAG,
             Treatment.BLOOD_BAG, Treatment.SALINE, Treatment.ANTIBIOTICS, Treatment.PAINKILLERS,
@@ -59,6 +60,15 @@ final class TreatmentPane {
             Treatment treatment = offers.get(i);
             int rowY = y + (i - first) * ROW;
             boolean over = mouse.in(x, rowY, wide, ROW - 1);
+            if (treatment == Treatment.SUTURE_KIT && view.threadCount == 0) {
+                String missing = c.tr("tmoa_health.message.need_thread");
+                c.item("suture_thread", x + 2, rowY + 1);
+                c.text(c.fit(missing, wide - 24), x + 22, rowY + 5, Theme.QUIET);
+                if (over) {
+                    hint = missing;
+                }
+                continue;
+            }
             row(c, treatment, x, rowY, wide, over);
             if (over) {
                 hint = hint(c, treatment, chosen);
@@ -74,7 +84,11 @@ final class TreatmentPane {
     private List<Treatment> offers(Wound chosen) {
         List<Treatment> offers = new ArrayList<>();
         for (Treatment treatment : ORDER) {
-            boolean there = !treatment.needsItem() || view.stock.getOrDefault(treatment, 0) > 0;
+            if (treatment == Treatment.SURGICAL_STITCH && view.surgicalCount == 0
+                    || treatment == Treatment.SUTURE_KIT && view.threadCount == 0 && view.surgicalCount > 0) {
+                continue;
+            }
+            boolean there = !treatment.needsItem() || view.stock.getOrDefault(treatment.tool(), 0) > 0;
             if (there && treatment.fit(view.body, view.selected(), chosen, view.tuning) > 0) {
                 offers.add(treatment);
             }
@@ -88,7 +102,11 @@ final class TreatmentPane {
         String count = "";
         if (treatment.needsItem()) {
             c.item(treatment.id, x + 2, y + 1);
-            count = String.valueOf(view.stock.getOrDefault(treatment, 0));
+            count = String.valueOf(view.stock.getOrDefault(treatment.tool(), 0));
+        }
+        if (treatment.tool() == Treatment.SUTURE_KIT) {
+            int units = treatment == Treatment.SUTURE_KIT ? view.threadCount : view.surgicalCount;
+            count = String.valueOf(Math.min(units, view.stock.get(treatment.tool())));
         }
         int right = x + wide - 6 - c.width(count);
         c.text(count, right, y + 5, Theme.QUIET);
@@ -99,6 +117,9 @@ final class TreatmentPane {
     private String hint(Canvas c, Treatment treatment, Wound chosen) {
         boolean healed = treatment == Treatment.REMOVE_DRESSING && chosen != null && chosen.over;
         String effect = c.tr(healed ? "tmoa_health.effect.remove_dressing.healed" : "tmoa_health.effect." + treatment.id);
+        if (treatment == Treatment.REMOVE_STITCHES && chosen != null && !chosen.over) {
+            effect = c.tr("tmoa_health.effect.remove_stitches.early");
+        }
         long seconds = Math.round(treatment.seconds * view.tuning.treatmentTime * view.slowness);
         return effect + " (" + c.tr("tmoa_health.screen.seconds", seconds) + ")";
     }

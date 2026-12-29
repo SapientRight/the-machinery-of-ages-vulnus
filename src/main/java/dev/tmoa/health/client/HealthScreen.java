@@ -76,15 +76,26 @@ final class HealthScreen extends Screen {
         if (minecraft == null || minecraft.player == null) {
             return;
         }
+        int thread = 0, surgical = 0;
         Arrays.fill(counts, 0);
         Inventory inventory = minecraft.player.getInventory();
         for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
             ItemStack stack = inventory.getItem(slot);
+            if (stack.is(HealthItems.SUTURE_THREAD.get())) {
+                thread += stack.getCount();
+            } else if (stack.is(HealthItems.SURGICAL_THREAD.get())) {
+                surgical += stack.getCount();
+            }
             Treatment treatment = HealthItems.treatment(stack);
             if (treatment != null) {
                 // For items with several uses, the uses count.
                 counts[treatment.ordinal()] += stack.isDamageableItem() ? stack.getMaxDamage() - stack.getDamageValue() : stack.getCount();
             }
+        }
+        if (view.threadCount != thread || view.surgicalCount != surgical) {
+            view.surgicalCount = surgical;
+            view.threadCount = thread;
+            fresh = false;
         }
         for (Treatment treatment : Treatment.ALL) {
             int count = counts[treatment.ordinal()];

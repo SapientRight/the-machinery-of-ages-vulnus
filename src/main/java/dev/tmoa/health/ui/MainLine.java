@@ -67,6 +67,9 @@ public final class MainLine {
         if (condition < 0.85) {
             return "weak";
         }
+        if (body.healed.stream().anyMatch(w -> w.manualStitches)) {
+            return "stitches_left";
+        }
         return body.healed.isEmpty() ? "fine" : "dressing_left";
     }
 
